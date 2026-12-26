@@ -30,6 +30,10 @@ def random_string():
     len(TARGET) times. Each time, add random.choice(CHARS) to it.
     """
     # TODO: your code here
+    s = ""
+    for i in range(len(TARGET)):
+        s += random.choice(CHARS)
+    return s
     pass
 
 
@@ -46,6 +50,14 @@ def fitness(s):
     and compare s[i] with TARGET[i]. Keep a counter.
     """
     # TODO: your code here
+    score = 0
+
+    for i in range(len(TARGET)):
+        if s[i] == TARGET[i]:
+            score += 1
+
+    return score
+
     pass
 
 
@@ -64,6 +76,15 @@ def pick_parent(population):
     (Or, if you're curious: max(the_three, key=fitness).)
     """
     # TODO: your code here
+    the_three = random.sample(population, 3)
+
+    best = the_three[0]
+
+    for s in the_three:
+        if fitness(s) > fitness(best):
+            best = s
+
+    return best
     pass
 
 
@@ -78,6 +99,11 @@ def crossover(a, b):
     Hint: use slicing.  half = len(a) // 2   then   a[:half] and b[half:]
     """
     # TODO: your code here
+    half = len(a) // 2
+
+    child = a[:half] + b[half:]
+
+    return child
     pass
 
 
@@ -97,6 +123,16 @@ def mutate(s, rate=MUTATION_RATE):
         else:                       add c
     """
     # TODO: your code here
+    new_string = ""
+
+    for c in s:
+        if random.random() < rate:
+            new_string += random.choice(CHARS)
+        else:
+            new_string += c
+
+    return new_string
+    
     pass
 
 
@@ -125,6 +161,40 @@ def main():
         Done!
     """
     # TODO: your code here
+    # 1. Create initial population
+    population = [random_string() for _ in range(POP_SIZE)]
+
+    # 2. Run genetic algorithm
+    for generation in range(MAX_GENERATIONS):
+
+        # a. Find the best string
+        best = max(population, key=fitness)
+
+        # b. Print generation details
+        print(f"Gen {generation}: {best} ({fitness(best)}/{len(TARGET)})")
+
+        # c. Check if target is reached
+        if fitness(best) == len(TARGET):
+            print("Done!")
+            return
+
+        # d. Create next generation
+        new_population = [best]
+
+        while len(new_population) < POP_SIZE:
+            parent1 = pick_parent(population)
+            parent2 = pick_parent(population)
+
+            child = crossover(parent1, parent2)
+            child = mutate(child)
+
+            new_population.append(child)
+
+        # e. Replace old population
+        population = new_population
+
+    # 3. Maximum generations reached
+    print("Did not converge")
     pass
 
 
@@ -164,4 +234,4 @@ if __name__ == "__main__":
 
     print("\nAll tests passed! Now uncomment main() below and run again.")
 
-    # main()
+    #main()"""
